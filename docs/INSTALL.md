@@ -33,8 +33,8 @@ Treat the key like a password. It's stored in your own Chrome profile and is not
 
 ## 4. Try it
 
-1. Open a Japanese video in a tab and click the Live Interpreter icon on that tab.
-2. Leave **Audio source** on *This tab*, set *To* to English and press **Start**.
+1. Open a video in another language in a tab and click the Live Interpreter icon on that tab.
+2. Leave **Audio source** on *This tab*, set *To* to the language you read and press **Start**.
 
 Captions should appear in the side panel within a few seconds. Next: [how to use everything else](USAGE.md).
 

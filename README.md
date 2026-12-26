@@ -1,17 +1,17 @@
 # Live Interpreter
 
-A Chrome extension that captions Japanese meetings in English as people speak, and helps you reply in Japanese as you type. It uses your own Gemini API key.
+A Chrome extension that captions and translates meetings, calls and videos as people speak, in **19 languages**. It can also turn your English into Japanese as you type. It uses your own Gemini API key.
 
-[![Watch the 60-second overview](docs/promo.jpg)](docs/promo.mp4)
+[![Watch the overview video](docs/promo.jpg)](docs/promo.mp4)
 
-*Click to open the 60-second video. The meeting, chat and translations in it are staged demo content.*
+*Click to open the video (1 min 11 s, with sound). The meeting, chat and translations in it are staged demo content.*
 
 ## What it does
 
+- **19 languages, detected automatically.** Japanese, English, Hindi, Marathi, Chinese (Simplified, Traditional and Cantonese), Korean, Vietnamese, Thai, Indonesian, Arabic, Spanish, French, German, Italian, Portuguese, Russian and Turkish. Choose which one you read in.
 - **Live captions and translation.** Use your **mic** for in-person meetings, **the tab's audio** for online ones, or **both together**. Read along in the side panel, or as floating captions on the page.
-- **Reply in Japanese.** Type English in Slack, Gmail or most other text boxes in Chrome. Pause for 2 seconds and a Japanese version appears, with a back-translation to check. Pick the tone, press Replace, then send it yourself.
-- **Meeting notes.** After you press Stop, you get a transcript by speaker, a summary, decisions and action items. They can be sent to you on Slack.
-- **19 languages**, including Japanese, English, Hindi, Chinese and Korean, with an English or Japanese interface.
+- **Reply in Japanese.** This part works from English to Japanese only. Type English in Slack, Gmail or most other text boxes in Chrome. Pause for 2 seconds and a Japanese version appears, with a back-translation to check. Pick the tone, press Replace, then send it yourself.
+- **Meeting notes.** After you press Stop, you get a transcript by speaker, a summary, decisions and action items. They can be sent to you on Slack. Summaries can be in English, Japanese or both, and so can the extension's own interface.
 
 ## Install
 
