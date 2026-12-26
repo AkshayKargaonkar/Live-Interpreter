@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "Live Interpreter",
+  "version": "1.8.0",
+  "description": "Live captions, translation, speaker-labelled meeting notes and summaries — Gemini or fully offline Whisper. Plus Japanese suggestions while you type in any text box.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Live Interpreter — click to open",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "permissions": [
+    "sidePanel",
+    "tabCapture",
+    "storage",
+    "activeTab",
+    "scripting",
+    "offscreen",
+    "contextMenus",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "<all_urls>"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Open Live Interpreter"
+    },
+    "show-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Show the transcript panel"
+    },
+    "stop-captions": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Stop captions"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "type-assist.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

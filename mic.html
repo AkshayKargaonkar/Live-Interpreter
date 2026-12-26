@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Live Interpreter – microphone access</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 520px; margin: 60px auto; padding: 0 16px; color: #1f2937; }
+    #status { margin-top: 16px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h2>Microphone access</h2>
+  <p>Chrome can't show the microphone prompt inside a side panel, so this page asks once on the extension's behalf. Click <b>Allow</b> when Chrome asks.</p>
+  <div id="status">Waiting for permission…</div>
+  <script src="mic.js"></script>
+</body>
+</html>

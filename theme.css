@@ -1,0 +1,90 @@
+/* Live Interpreter – minimal dark theme in the Melt Interface style
+   (same palette as the EMF Glove Visualizer: #1e1e1e / #2d2d2d / #3c3c3c, blue #0078d4, Segoe UI). */
+:root, :root:is(*) {
+  --bg: #1e1e1e;
+  --panel: #2d2d2d;
+  --input: #3c3c3c;
+  --hover: #505050;
+  --text: #ffffff;
+  --muted: #aaaaaa;
+  --faint: #888888;
+  --border: #3f3f3f;
+  --border-strong: #555555;
+  --accent: #0078d4;
+  --accent-text: #ffffff;
+  --trans: #6cb6ff;
+  --interim: #888888;
+  --danger: #ff5555;
+  --ok: #55ff55;
+  --warn: #d49d2b;
+}
+@media (prefers-color-scheme: light), (prefers-color-scheme: dark) {
+  :root { --bg: #1e1e1e; --panel: #2d2d2d; --text: #ffffff; --muted: #aaaaaa; --border: #3f3f3f; --accent: #0078d4; --trans: #6cb6ff; --interim: #888888; }
+}
+html { color-scheme: dark; }
+body { font: 13px/1.45 "Segoe UI", system-ui, "Yu Gothic UI", "Meiryo", sans-serif; background: var(--bg); }
+
+/* bars */
+.bar { padding: 8px 12px; gap: 8px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.foot { background: var(--panel); border-top: 1px solid var(--border); padding: 6px 12px; }
+
+/* buttons: flat, square-ish */
+button { border-radius: 4px; padding: 5px 10px; background: var(--input); border: 1px solid var(--border-strong); color: var(--text); }
+button:hover:not(:disabled) { background: var(--hover); }
+button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; letter-spacing: .02em; }
+button.primary:hover:not(:disabled) { background: #1a8ae6; }
+button.primary.stop { background: #c42b1c; border-color: #c42b1c; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+button.ghost:hover:not(:disabled) { background: var(--input); color: var(--text); }
+#langBtn { border-color: var(--border-strong); color: var(--muted); font-size: 11px; }
+
+/* inputs */
+select, input[type=text], input[type=password], textarea {
+  background: var(--input); border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text); outline: none;
+}
+select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+input[type=checkbox], input[type=range] { accent-color: var(--accent); }
+
+/* sections */
+.quick, .meetingbar, details { border-bottom: 1px solid var(--border); }
+.quick label, .grid label, .keys .klabel { color: var(--faint); font-size: 11px; letter-spacing: .02em; }
+summary { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding: 8px 12px; }
+summary:hover { color: var(--text); }
+details[open] { background: #252526; }
+.grid { gap: 10px 12px; }
+
+/* status */
+#statusText { color: var(--muted); }
+.meter { background: var(--input); height: 4px; border-radius: 2px; }
+.dot.live { background: var(--ok); }
+
+/* tabs */
+.tabs { background: var(--panel); padding: 0 8px; gap: 0; }
+.tabs button { color: var(--faint); padding: 8px 12px; font-size: 12px; letter-spacing: .03em; border-bottom: 2px solid transparent; }
+.tabs button:hover { background: transparent; color: var(--text); }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+
+/* transcript */
+main, .view { background: var(--bg); }
+.line, .seg, .hitem { border-bottom: 1px solid #2a2a2a; }
+.line .tr, .seg .tr { color: var(--trans); }
+.sysmsg { color: var(--faint); }
+.empty, .emptyview { color: var(--faint); }
+.bghint, .pastbanner { background: #252526; color: var(--muted); }
+.notes h3 { color: var(--faint); }
+a { color: #3794ff; }
+
+/* scrollbars like the visualizer */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: var(--bg); }
+*::-webkit-scrollbar-thumb { background: var(--input); border: 1px solid var(--border-strong); border-radius: 6px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--hover); }
+
+/* removed: the ✍ Write panel (replaced by suggestions in any text box) and the old on/off switch
+   (suggestions are now turned on per site with Alt+Shift+J) */
+#compose, #composeToggle { display: none !important; }
+label.chk:has(#slackAssist) { display: none !important; }
+
+/* minimal panel (simplify.js) */
+.li-hidden { display: none !important; }
+#summaryView #speakersView.li-merged { display: block !important; flex: none; overflow: visible; padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--border); }

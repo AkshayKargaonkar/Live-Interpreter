@@ -1,0 +1,235 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Live Interpreter</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="toggle" class="primary">Start</button>
+    <div class="status"><span id="dot" class="dot"></span><span id="statusText">Idle</span></div>
+    <div class="meter" title="Input level"><div id="level"></div></div>
+  </header>
+
+  <div class="quick">
+    <label>From
+      <select id="source"></select>
+    </label>
+    <span class="arrow">→</span>
+    <label>To
+      <select id="target"></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="translateOn" checked> Translate</label>
+  </div>
+
+  <div class="meetingbar">
+    <span class="calico" title="Calendar event for this meeting">📅</span>
+    <select id="meetingSel" title="Which calendar event this meeting belongs to (used for the title and summary context)"></select>
+    <button id="calRefresh" class="ghost icon" title="Reload calendar">↻</button>
+    <a href="#" id="calConnect" class="calconnect" hidden>Connect Google Calendar</a>
+  </div>
+
+  <details id="settings">
+    <summary>Settings</summary>
+    <div class="grid">
+      <label class="full">Speech recognition
+        <select id="stt">
+          <option value="gemini">Gemini Live — cloud, needs API key</option>
+          <option value="whisper">Whisper — offline, runs on this PC</option>
+        </select>
+      </label>
+
+      <label class="whisper-only">Whisper model
+        <select id="whisperModel">
+          <option value="onnx-community/whisper-base">Base · ~100 MB · fast, basic accuracy</option>
+          <option value="onnx-community/whisper-small">Small · ~250–450 MB · good for Japanese</option>
+          <option value="onnx-community/whisper-large-v3-turbo">Large v3 Turbo · ~1.3 GB · best, needs a good GPU</option>
+        </select>
+      </label>
+
+      <p class="note full whisper-only">🔒 Offline mode: audio and text never leave this PC. Translation uses Chrome's on-device translator. The model downloads once (<a href="#" id="whisperPreload">download now</a>), then works without internet.</p>
+
+      <div class="full gemini-only keys">
+        <span class="klabel">Gemini API keys — add up to 3; when one hits its daily limit the next takes over</span>
+        <input type="password" id="apiKey" placeholder="Key 1 — from aistudio.google.com/apikey" autocomplete="off">
+        <input type="password" id="apiKey2" placeholder="Key 2 (optional)" autocomplete="off">
+        <input type="password" id="apiKey3" placeholder="Key 3 (optional)" autocomplete="off">
+      </div>
+
+      <label>Audio source
+        <select id="audioSource">
+          <option value="tab">This tab</option>
+          <option value="mic">Microphone</option>
+          <option value="both">Tab + microphone (calls)</option>
+        </select>
+      </label>
+
+      <label class="gemini-only">Transcript style
+        <select id="mode">
+          <option value="VERBATIM">Verbatim</option>
+          <option value="SMART">Smart (clean up fillers)</option>
+        </select>
+      </label>
+
+      <label class="gemini-only">Translation engine
+        <select id="engine">
+          <option value="chrome">Chrome built-in (on-device, unlimited)</option>
+          <option value="gemini">Gemini (on-device draft, then Gemini upgrade)</option>
+        </select>
+      </label>
+
+      <label class="gemini-only">Preferred Gemini model (auto-switches when quota runs out)
+        <input type="text" id="translateModel" placeholder="gemini-3.5-flash-lite">
+      </label>
+
+      <label class="full gemini-only">Custom vocabulary (comma separated: names, jargon)
+        <textarea id="vocab" rows="2" placeholder="e.g. product names, people, jargon"></textarea>
+      </label>
+
+      <label>Text size
+        <input type="range" id="fontSize" min="12" max="28" step="1">
+      </label>
+
+      <label class="chk"><input type="checkbox" id="showOriginal" checked> Show original text</label>
+      <label class="chk full"><input type="checkbox" id="fastMode" checked> Fast mode (finalize lines on short pauses)</label>
+
+      <label class="full">Google Calendar — secret address in iCal format
+        <input type="password" id="calendarIcs" placeholder="https://calendar.google.com/calendar/ical/…/private-…/basic.ics" autocomplete="off">
+        <span class="note">Google Calendar → ⚙ Settings → your calendar → <i>Integrate calendar</i> → <i>Secret address in iCal format</i>. Outlook "publish calendar" ICS links work too. Read-only; no sign-in.</span>
+      </label>
+      <label class="chk full"><input type="checkbox" id="keepAudio" checked> Keep meeting audio on this PC so speakers can be labelled after the meeting</label>
+      <label class="chk full"><input type="checkbox" id="autoNotes" checked> When I press Stop, label speakers and write the summary automatically</label>
+      <label class="chk full"><input type="checkbox" id="voiceId" checked> Recognise people I've named by their voice (voiceprints stay on this PC)</label>
+
+      <label class="chk"><input type="checkbox" id="overlayOn" checked> Floating captions on the page when this panel is closed</label>
+      <label>Floating captions show
+        <select id="overlayShow">
+          <option value="both">Translation + original</option>
+          <option value="translation">Translation only</option>
+          <option value="original">Original only</option>
+        </select>
+      </label>
+      <label class="chk full"><input type="checkbox" id="overlayFollow"> Show floating captions on whichever tab I'm viewing</label>
+
+      <label class="chk gemini-only"><input type="checkbox" id="slackAssist" checked> Suggest Japanese while I type in any text box</label>
+      <label class="gemini-only">Suggestion tone
+        <select id="slackTone">
+          <option value="casual">Casual</option>
+          <option value="friendly">Friendly (in between)</option>
+          <option value="polite">Polite です・ます</option>
+          <option value="business">Business (light keigo)</option>
+          <option value="formal">Formal 敬語</option>
+        </select>
+      </label>
+
+      <div class="full slackapp">
+        <span class="klabel">Slack app for meeting notes — summaries arrive as a DM from "Live Interpreter"</span>
+        <input type="password" id="slackBotToken" placeholder="Bot token (xoxb-…)" autocomplete="off">
+        <input type="text" id="slackTarget" placeholder="Your Slack member ID (U…) — or a channel ID (C…)" autocomplete="off">
+        <label class="chk"><input type="checkbox" id="slackAutoSend" checked> Send to Slack automatically when the summary is ready</label>
+        <div class="slackbtns">
+          <button id="slackSetup" class="ghost small" type="button">1 · Copy app setup</button>
+          <a href="https://api.slack.com/apps?new_app=1" target="_blank" rel="noopener">2 · Create app in Slack ↗</a>
+          <button id="slackTest" class="ghost small" type="button">Send test</button>
+        </div>
+        <span id="slackStatus" class="note"></span>
+        <span class="note">Setup (2 min): copy the app setup → in Slack choose <i>Create New App → From a manifest</i>, pick your workspace, paste, Create → <i>Install to Workspace</i> → copy the <i>Bot User OAuth Token</i> here. Your member ID: in Slack click your profile picture → <i>Profile</i> → ⋯ → <i>Copy member ID</i>.</span>
+      </div>
+
+      <label class="full">Or a Slack webhook (optional)
+        <input type="password" id="slackWebhook" placeholder="https://hooks.slack.com/services/…" autocomplete="off">
+        <span class="note">With a webhook, <b>Send to Slack</b> posts straight to that channel. Without one, it drops the notes into the message box of Slack open in Chrome (you pick the channel and press Enter), or copies them if Slack isn't open. Create one at api.slack.com/apps → Incoming Webhooks.</span>
+      </label>
+    </div>
+    <p class="hint" id="micHint" hidden>Using the microphone for the first time? <a href="#" id="grantMic">Grant microphone access</a>.</p>
+  </details>
+
+  <p class="bghint" id="bgHint" hidden>Running in the background — close this panel to see captions on the page instead. Stop with ■ on the floating bar or <b>Alt+Shift+S</b>.</p>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="live" class="on">Live</button>
+    <button data-view="speakers">Speakers</button>
+    <button data-view="summary">Summary</button>
+    <button data-view="history">History</button>
+  </nav>
+  <div id="pastBanner" class="pastbanner" hidden>Viewing a past meeting · <a href="#" id="backCurrent">back to current</a></div>
+
+  <main id="transcript" aria-live="polite">
+    <div class="empty" id="empty">
+      <p>Open this panel from the tab you want captioned (toolbar icon or <b>Alt+Shift+L</b>), then press <b>Start</b>.</p>
+      <p>You can close this panel any time — captioning keeps running and switches to floating captions on the page. Reopen it with the icon or <b>Alt+Shift+P</b>.</p>
+      <p>Audio keeps playing normally while it's being captioned.</p>
+    </div>
+  </main>
+
+  <section id="speakersView" class="view" hidden>
+    <div class="viewbar"><span id="spTitle" class="vtitle"></span><button id="spRun" class="primary small">👥 Label speakers</button></div>
+    <div id="spStatus" class="vstatus"></div>
+    <div id="spVoice" class="vstatus" hidden></div>
+    <div id="spList"></div>
+    <div id="spKnown" class="known" hidden></div>
+    <datalist id="voiceNames"></datalist>
+  </section>
+
+  <section id="summaryView" class="view" hidden>
+    <div class="viewbar">
+      <span id="suTitle" class="vtitle"></span>
+      <select id="summaryLang" title="Summary language">
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="both">English + 日本語</option>
+      </select>
+      <button id="suRun" class="primary small">📝 Summarize</button>
+    </div>
+    <div id="suStatus" class="vstatus"></div>
+    <article id="suBody" class="notes"></article>
+    <div class="viewbar" id="suActions" hidden>
+      <button id="suCopy" class="ghost">Copy (Markdown)</button>
+      <button id="suSave" class="ghost">Save .md</button>
+      <button id="suSlack" class="ghost" title="Post the summary and speaker transcript to Slack">Send to Slack</button>
+    </div>
+  </section>
+
+  <section id="historyView" class="view" hidden>
+    <div id="histList"></div>
+  </section>
+
+  <section id="compose" class="compose" hidden>
+    <div class="crow">
+      <select id="cFrom" title="Write in"></select>
+      <button id="cSwap" class="ghost icon" title="Swap languages">⇄</button>
+      <select id="cTo" title="Translate to"></select>
+    </div>
+    <textarea id="cInput" rows="3" placeholder="Type your message… (Ctrl+Enter to translate)"></textarea>
+    <div class="crow">
+      <select id="cTone" title="Tone">
+        <option value="casual">Casual</option>
+        <option value="polite">Polite (です・ます)</option>
+        <option value="business">Business (敬語)</option>
+      </select>
+      <button id="cGo" class="primary">Translate</button>
+      <button id="cCopy" class="ghost">Copy</button>
+    </div>
+    <div id="cOut" class="cout" contenteditable="true" spellcheck="false" data-ph="Translation appears here — you can edit it before copying"></div>
+    <div id="cBack" class="cback"></div>
+    <div id="cStatus" class="cstatus"></div>
+  </section>
+
+  <footer class="bar foot">
+    <button id="composeToggle" class="ghost" title="Type a message and translate it">✍ Write ▴</button>
+    <button id="copy" class="ghost" title="Copy the whole transcript">Copy all</button>
+    <button id="export" class="ghost">Save</button>
+    <button id="clear" class="ghost">Clear</button>
+    <span id="sessionInfo" class="muted"></span>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="slack-format.js"></script>
+  <script src="sidepanel.js"></script>
+  <script src="skip-sites.js"></script>
+  <script src="simplify.js"></script>
+  <script src="i18n.js"></script>
+</body>
+</html>
